@@ -29,7 +29,6 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   });
 
   const [status, setStatus] = useState<GpsStatus>('searching');
-  const [isSimulated, setIsSimulated] = useState<boolean>(false);
   const [isRecordingTrack, setIsRecordingTrack] = useState<boolean>(false);
   const [recordedTrack, setRecordedTrack] = useState<number[][]>([]); // [[lng, lat], ...]
   const [trackDistanceMeters, setTrackDistanceMeters] = useState<number>(0);
@@ -37,13 +36,10 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
 
   const watchIdRef = useRef<number | null>(null);
   const lastRecordedPointRef = useRef<[number, number] | null>(null);
-  const simulationIntervalRef = useRef<any>(null);
 
   // Success handler for native geolocation
   const handleGeoSuccess = useCallback(
     (pos: GeolocationPosition) => {
-      if (isSimulated) return;
-
       const coords = pos.coords;
       const telemetry: GpsTelemetry = {
         latitude: coords.latitude,
@@ -80,7 +76,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
         }
       }
     },
-    [accuracyThresholdMeters, minDistanceStepMeters, isRecordingTrack, isSimulated]
+    [accuracyThresholdMeters, minDistanceStepMeters, isRecordingTrack]
   );
 
   // Error handler for native geolocation
@@ -96,8 +92,6 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
 
   // Start watching native GPS
   const startGpsWatch = useCallback(() => {
-    if (isSimulated) return;
-
     if (!('geolocation' in navigator)) {
       setStatus('unavailable');
       return;
@@ -124,7 +118,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
         maximumAge: 1000,
       }
     );
-  }, [handleGeoSuccess, handleGeoError, isSimulated]);
+  }, [handleGeoSuccess, handleGeoError]);
 
   // Request immediate real GPS fix and set position
   const locateCurrentPosition = useCallback((): Promise<[number, number] | null> => {
@@ -136,14 +130,6 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       }
 
       setStatus('searching');
-      // If simulated mode was on, disable simulation so live GPS takes over
-      if (isSimulated) {
-        setIsSimulated(false);
-        if (simulationIntervalRef.current) {
-          clearInterval(simulationIntervalRef.current);
-          simulationIntervalRef.current = null;
-        }
-      }
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -158,6 +144,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
             speed: coords.speed ? coords.speed * 3.6 : 0,
             timestamp: pos.timestamp || Date.now(),
           };
+
           setPosition(telemetry);
           setStatus(coords.accuracy > accuracyThresholdMeters ? 'poor_accuracy' : 'active');
 
@@ -203,13 +190,12 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
         }
       );
     });
-  }, [accuracyThresholdMeters, minDistanceStepMeters, isRecordingTrack, isSimulated, handleGeoSuccess, handleGeoError]);
+  }, [accuracyThresholdMeters, minDistanceStepMeters, isRecordingTrack, handleGeoSuccess, handleGeoError]);
 
   // Request / Refresh GPS Lock
   const refreshGps = useCallback(() => {
-    if (isSimulated) return;
     startGpsWatch();
-  }, [isSimulated, startGpsWatch]);
+  }, [startGpsWatch]);
 
   // Track recording controls
   const startTrackRecording = useCallback(() => {
@@ -233,107 +219,11 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     lastRecordedPointRef.current = null;
   }, []);
 
-  // Simulator controls for field testing indoors / desktop
-  const toggleSimulation = useCallback((enable?: boolean) => {
-    setIsSimulated((prev) => {
-      const next = enable !== undefined ? enable : !prev;
-      if (next) {
-        setStatus('simulated');
-        if (watchIdRef.current !== null) {
-          navigator.geolocation.clearWatch(watchIdRef.current);
-          watchIdRef.current = null;
-        }
-      } else {
-        if (simulationIntervalRef.current) {
-          clearInterval(simulationIntervalRef.current);
-          simulationIntervalRef.current = null;
-        }
-        startGpsWatch();
-      }
-      return next;
-    });
-  }, [startGpsWatch]);
-
-  // Step simulation walking
-  const simulateWalkStep = useCallback(
-    (deltaBearingDeg: number = 0, stepMeters: number = 4) => {
-      setPosition((prev) => {
-        const heading = (prev.heading || 0 + deltaBearingDeg) % 360;
-        const rad = (heading * Math.PI) / 180;
-        // ~111,111 meters per degree latitude
-        const deltaLat = (Math.cos(rad) * stepMeters) / 111111;
-        // Adjust longitude by cos(latitude)
-        const deltaLng =
-          (Math.sin(rad) * stepMeters) /
-          (111111 * Math.cos((prev.latitude * Math.PI) / 180));
-
-        const nextLat = prev.latitude + deltaLat;
-        const nextLng = prev.longitude + deltaLng;
-        const accuracy = Math.max(1.8, Math.min(6.5, prev.accuracy + (Math.random() - 0.5) * 0.4));
-        const altitude = (prev.altitude || 1640) + (Math.random() - 0.48) * 0.8;
-
-        const nextTele: GpsTelemetry = {
-          latitude: Number(nextLat.toFixed(7)),
-          longitude: Number(nextLng.toFixed(7)),
-          accuracy: Number(accuracy.toFixed(1)),
-          altitude: Number(altitude.toFixed(1)),
-          altitudeAccuracy: 2.0,
-          heading: Math.round(heading),
-          speed: 4.8, // 4.8 km/h walking
-          timestamp: Date.now(),
-        };
-
-        if (isRecordingTrack) {
-          const newCoord: [number, number] = [nextTele.longitude, nextTele.latitude];
-          if (lastRecordedPointRef.current) {
-            const dist = calculateDistance(lastRecordedPointRef.current, newCoord);
-            setTrackDistanceMeters((d) => d + dist);
-          }
-          lastRecordedPointRef.current = newCoord;
-          setRecordedTrack((pts) => [...pts, newCoord]);
-        }
-
-        return nextTele;
-      });
-    },
-    [isRecordingTrack]
-  );
-
-  // Set position directly (e.g. clicking simulator waypoint)
-  const setManualPosition = useCallback(
-    (lat: number, lng: number) => {
-      const nextTele: GpsTelemetry = {
-        latitude: lat,
-        longitude: lng,
-        accuracy: 2.4,
-        altitude: 1650,
-        altitudeAccuracy: 2.0,
-        heading: 90,
-        speed: 0,
-        timestamp: Date.now(),
-      };
-      setPosition(nextTele);
-      if (isRecordingTrack) {
-        const newCoord: [number, number] = [lng, lat];
-        setRecordedTrack((pts) => [...pts, newCoord]);
-        if (lastRecordedPointRef.current) {
-          const dist = calculateDistance(lastRecordedPointRef.current, newCoord);
-          setTrackDistanceMeters((d) => d + dist);
-        }
-        lastRecordedPointRef.current = newCoord;
-      }
-    },
-    [isRecordingTrack]
-  );
-
   useEffect(() => {
     startGpsWatch();
     return () => {
       if (watchIdRef.current !== null) {
         navigator.geolocation.clearWatch(watchIdRef.current);
-      }
-      if (simulationIntervalRef.current) {
-        clearInterval(simulationIntervalRef.current);
       }
     };
   }, [startGpsWatch]);
@@ -343,10 +233,6 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     status,
     refreshGps,
     locateCurrentPosition,
-    isSimulated,
-    toggleSimulation,
-    simulateWalkStep,
-    setManualPosition,
     // Track recording
     isRecordingTrack,
     recordedTrack,

@@ -11,7 +11,7 @@ export interface GpsTelemetry {
   timestamp: number;
 }
 
-export type GpsStatus = 'active' | 'searching' | 'permission_denied' | 'unavailable' | 'poor_accuracy' | 'simulated';
+export type GpsStatus = 'active' | 'searching' | 'permission_denied' | 'unavailable' | 'poor_accuracy';
 
 export interface PhotoAttachment {
   id: string;

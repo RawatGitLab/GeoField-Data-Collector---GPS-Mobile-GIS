@@ -5,9 +5,6 @@ import {
   WifiOff,
   RefreshCw,
   Layers,
-  Compass,
-  PlayCircle,
-  StopCircle,
   User,
   Shield,
   MapPin,
@@ -24,8 +21,6 @@ interface NavbarProps {
   pendingSyncCount: number;
   isSyncing: boolean;
   onSync: () => void;
-  isSimulated: boolean;
-  onToggleSimulator: () => void;
   onOpenLayers: () => void;
   onOpenProfile: () => void;
   currentUser: UserProfile;
@@ -39,8 +34,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   pendingSyncCount,
   isSyncing,
   onSync,
-  isSimulated,
-  onToggleSimulator,
   onOpenLayers,
   onOpenProfile,
   currentUser,
@@ -68,13 +61,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <RefreshCw className="w-3 h-3 text-blue-500 dark:text-blue-400 animate-spin" />
             <span className="hidden xs:inline">Locating...</span>
             <span className="xs:hidden">GPS...</span>
-          </div>
-        );
-      case 'simulated':
-        return (
-          <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-purple-500/15 dark:bg-purple-500/20 border border-purple-500/30 dark:border-purple-500/40 text-purple-700 dark:text-purple-300 text-[11px] sm:text-xs font-medium">
-            <Compass className="w-3 h-3 text-purple-500 dark:text-purple-400" />
-            <span>Simulated</span>
           </div>
         );
       default:
@@ -139,33 +125,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
       </div>
 
-      {/* Right Controls: ThemeToggle, Simulator, Layers, Profile */}
+      {/* Right Controls: ThemeToggle, Layers, Profile */}
       <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2">
         {/* Theme Toggle Button */}
         <ThemeToggle />
-
-        {/* GPS Simulator Toggle */}
-        <button
-          onClick={onToggleSimulator}
-          className={`flex items-center gap-1 p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium transition-all ${
-            isSimulated
-              ? 'bg-purple-600/20 dark:bg-purple-600/30 border border-purple-500/40 dark:border-purple-500/50 text-purple-700 dark:text-purple-200'
-              : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-          }`}
-          title="Toggle GPS Walk Simulator (ideal for indoor testing)"
-        >
-          {isSimulated ? (
-            <>
-              <StopCircle className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-              <span className="hidden sm:inline">Sim</span>
-            </>
-          ) : (
-            <>
-              <PlayCircle className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-              <span className="hidden sm:inline">Sim</span>
-            </>
-          )}
-        </button>
 
         {/* Layers Button */}
         <button

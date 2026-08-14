@@ -16,7 +16,6 @@ import { AnalyticsDashboard } from './components/AnalyticsDashboard';
 import { ExportModal } from './components/ExportModal';
 import { LayerControlModal } from './components/LayerControlModal';
 import { AuthModal } from './components/AuthModal';
-import { GpsSimulatorPanel } from './components/GpsSimulatorPanel';
 import { FeatureDetailDrawer } from './components/FeatureDetailDrawer';
 import { PhotoViewerModal } from './components/PhotoViewerModal';
 
@@ -33,7 +32,6 @@ export default function App() {
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const [showLayersModal, setShowLayersModal] = useState<boolean>(false);
   const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
-  const [showGpsSimulator, setShowGpsSimulator] = useState<boolean>(false);
   const [showGpsDetails, setShowGpsDetails] = useState<boolean>(false);
 
   // 4. Photo Lightbox
@@ -202,11 +200,6 @@ export default function App() {
         pendingSyncCount={gis.pendingSyncCount}
         isSyncing={gis.isSyncing}
         onSync={gis.syncWithServer}
-        isSimulated={gps.isSimulated}
-        onToggleSimulator={() => {
-          gps.toggleSimulation();
-          setShowGpsSimulator((prev) => !prev);
-        }}
         onOpenLayers={() => setShowLayersModal(true)}
         onOpenProfile={() => setShowAuthModal(true)}
         currentUser={gis.currentUser}
@@ -356,15 +349,6 @@ export default function App() {
         onClose={() => setShowAuthModal(false)}
         currentUser={gis.currentUser}
         onUpdateUser={gis.setCurrentUser}
-      />
-
-      <GpsSimulatorPanel
-        isOpen={showGpsSimulator}
-        onClose={() => setShowGpsSimulator(false)}
-        telemetry={gps.position}
-        onWalkStep={gps.simulateWalkStep}
-        onSetPosition={gps.setManualPosition}
-        isRecordingTrack={gps.isRecordingTrack}
       />
 
       <PhotoViewerModal
