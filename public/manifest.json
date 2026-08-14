@@ -1,0 +1,17 @@
+{
+  "name": "GeoField Data Collector - GPS Mobile GIS",
+  "short_name": "GeoField GIS",
+  "description": "Professional mobile GIS field survey and spatial data collector for Points, Lines, Polygons with QGIS Shapefile export.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "64x64 128x128 256x256 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
