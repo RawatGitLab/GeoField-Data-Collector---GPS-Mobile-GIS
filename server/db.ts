@@ -1,5 +1,4 @@
 import { GisFeature } from '../src/types/gis';
-import { INITIAL_SAMPLE_FEATURES } from '../src/utils/sampleData';
 import { calculateDistance } from '../src/utils/geoCalculations';
 
 /**
@@ -9,13 +8,7 @@ class SpatialDataStore {
   private features: Map<string, GisFeature> = new Map();
 
   constructor() {
-    this.seed();
-  }
-
-  private seed() {
-    INITIAL_SAMPLE_FEATURES.forEach((f) => {
-      this.features.set(f.id, { ...f });
-    });
+    // Starts completely empty without hardcoded features
   }
 
   public getAll(): GisFeature[] {

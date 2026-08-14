@@ -3,12 +3,47 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overscroll-behavior-y: none;
   }
+
   code, kbd, samp, pre {
     font-family: 'JetBrains Mono', monospace;
   }
+}
+
+/* Safe area padding utilities for notched and bottom-bar Android/iOS devices */
+.safe-area-pt {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+}
+.safe-area-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+.safe-area-pl {
+  padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+}
+.safe-area-pr {
+  padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+}
+
+/* Hide scrollbar for clean filter pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Leaflet Customizations for Mobile Field UI */

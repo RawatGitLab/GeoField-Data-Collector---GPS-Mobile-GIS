@@ -55,27 +55,27 @@ export const GpsSimulatorPanel: React.FC<GpsSimulatorPanelProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed bottom-20 right-4 z-40 w-72 bg-slate-900/95 backdrop-blur-md border border-purple-500/40 rounded-3xl p-4 shadow-2xl space-y-3 select-none animate-in slide-in-from-bottom-5">
+    <div className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-4 z-40 sm:w-72 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-purple-500/40 rounded-3xl p-4 shadow-2xl space-y-3 select-none animate-in slide-in-from-bottom-5 transition-colors">
       {/* Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+      <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-1.5">
-          <Compass className="w-4 h-4 text-purple-400 animate-spin" />
-          <span className="text-xs font-bold text-white">Field GPS Simulator</span>
+          <Compass className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-spin" />
+          <span className="text-xs font-bold text-slate-900 dark:text-white">Field GPS Simulator</span>
         </div>
-        <button onClick={onClose} className="text-slate-400 hover:text-white">
+        <button onClick={onClose} className="p-1 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
           <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* Mode Selector */}
-      <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs">
+      <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
         <button
           onClick={() => {
             setMode('walk');
             setStepSize(4);
           }}
           className={`flex items-center justify-center gap-1 py-1 rounded-lg transition-colors ${
-            mode === 'walk' ? 'bg-purple-600 text-white font-bold' : 'text-slate-400 hover:text-white'
+            mode === 'walk' ? 'bg-purple-600 text-white font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Footprints className="w-3.5 h-3.5" />
@@ -88,7 +88,7 @@ export const GpsSimulatorPanel: React.FC<GpsSimulatorPanelProps> = ({
             setStepSize(15);
           }}
           className={`flex items-center justify-center gap-1 py-1 rounded-lg transition-colors ${
-            mode === 'drive' ? 'bg-purple-600 text-white font-bold' : 'text-slate-400 hover:text-white'
+            mode === 'drive' ? 'bg-purple-600 text-white font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
           <Car className="w-3.5 h-3.5" />
@@ -100,7 +100,7 @@ export const GpsSimulatorPanel: React.FC<GpsSimulatorPanelProps> = ({
       <div className="flex flex-col items-center gap-1 py-1">
         <button
           onClick={() => onWalkStep(0, stepSize)}
-          className="w-12 h-10 rounded-xl bg-slate-800 hover:bg-purple-600 active:scale-90 text-white flex items-center justify-center border border-slate-700 shadow"
+          className="w-12 h-10 rounded-xl bg-slate-100 hover:bg-purple-600 hover:text-white dark:bg-slate-800 dark:hover:bg-purple-600 active:scale-90 text-slate-800 dark:text-white flex items-center justify-center border border-slate-300 dark:border-slate-700 shadow transition-colors"
           title="Walk North (0°)"
         >
           <ArrowUp className="w-5 h-5" />
@@ -109,7 +109,7 @@ export const GpsSimulatorPanel: React.FC<GpsSimulatorPanelProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={() => onWalkStep(-90, stepSize)}
-            className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-purple-600 active:scale-90 text-white flex items-center justify-center border border-slate-700 shadow"
+            className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-purple-600 hover:text-white dark:bg-slate-800 dark:hover:bg-purple-600 active:scale-90 text-slate-800 dark:text-white flex items-center justify-center border border-slate-300 dark:border-slate-700 shadow transition-colors"
             title="Walk West (270°)"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -117,8 +117,8 @@ export const GpsSimulatorPanel: React.FC<GpsSimulatorPanelProps> = ({
 
           <button
             onClick={() => setAutoWalk((prev) => !prev)}
-            className={`w-12 h-10 rounded-xl flex items-center justify-center font-bold text-xs shadow ${
-              autoWalk ? 'bg-amber-600 text-white animate-pulse' : 'bg-slate-800 text-purple-300'
+            className={`w-12 h-10 rounded-xl flex items-center justify-center font-bold text-xs shadow transition-colors ${
+              autoWalk ? 'bg-amber-600 text-white animate-pulse' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-purple-700 dark:text-purple-300 border border-slate-300 dark:border-slate-700'
             }`}
             title="Toggle Continuous Survey Walking"
           >
@@ -127,7 +127,7 @@ export const GpsSimulatorPanel: React.FC<GpsSimulatorPanelProps> = ({
 
           <button
             onClick={() => onWalkStep(90, stepSize)}
-            className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-purple-600 active:scale-90 text-white flex items-center justify-center border border-slate-700 shadow"
+            className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-purple-600 hover:text-white dark:bg-slate-800 dark:hover:bg-purple-600 active:scale-90 text-slate-800 dark:text-white flex items-center justify-center border border-slate-300 dark:border-slate-700 shadow transition-colors"
             title="Walk East (90°)"
           >
             <ArrowRight className="w-5 h-5" />
@@ -136,7 +136,7 @@ export const GpsSimulatorPanel: React.FC<GpsSimulatorPanelProps> = ({
 
         <button
           onClick={() => onWalkStep(180, stepSize)}
-          className="w-12 h-10 rounded-xl bg-slate-800 hover:bg-purple-600 active:scale-90 text-white flex items-center justify-center border border-slate-700 shadow"
+          className="w-12 h-10 rounded-xl bg-slate-100 hover:bg-purple-600 hover:text-white dark:bg-slate-800 dark:hover:bg-purple-600 active:scale-90 text-slate-800 dark:text-white flex items-center justify-center border border-slate-300 dark:border-slate-700 shadow transition-colors"
           title="Walk South (180°)"
         >
           <ArrowDown className="w-5 h-5" />
@@ -144,14 +144,14 @@ export const GpsSimulatorPanel: React.FC<GpsSimulatorPanelProps> = ({
       </div>
 
       {/* Preset Locations Quick Jump */}
-      <div className="space-y-1 pt-1 border-t border-slate-800">
-        <div className="text-[10px] uppercase font-semibold text-slate-400">Quick Jump Waypoints</div>
+      <div className="space-y-1 pt-1 border-t border-slate-200 dark:border-slate-800">
+        <div className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">Quick Jump Waypoints</div>
         <div className="grid grid-cols-2 gap-1.5">
           {PRESET_WAYPOINTS.map((wp) => (
             <button
               key={wp.name}
               onClick={() => onSetPosition(wp.lat, wp.lng)}
-              className="px-2 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[10px] text-slate-300 font-medium truncate text-left"
+              className="px-2 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-[10px] text-slate-700 dark:text-slate-300 font-medium truncate text-left transition-colors"
             >
               {wp.name}
             </button>

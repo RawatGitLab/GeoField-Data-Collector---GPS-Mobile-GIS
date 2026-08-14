@@ -1,5 +1,4 @@
 import { GisFeature } from '../types/gis';
-import { INITIAL_SAMPLE_FEATURES } from './sampleData';
 
 const DB_NAME = 'GeoFieldGIS_DB';
 const DB_VERSION = 1;
@@ -33,30 +32,32 @@ export async function getAllLocalFeatures(): Promise<GisFeature[]> {
       const store = tx.objectStore(STORE_FEATURES);
       const req = store.getAll();
       req.onsuccess = () => {
-        const results = req.result as GisFeature[];
-        if (!results || results.length === 0) {
-          // Initialize with initial samples
-          initSampleFeatures(db).then((samples) => resolve(samples));
-        } else {
-          resolve(results);
-        }
+        const results = (req.result as GisFeature[]) || [];
+        resolve(results);
       };
       req.onerror = () => reject(req.error);
     });
   } catch (err) {
-    console.warn('IndexedDB unavailable, falling back to in-memory store', err);
-    return INITIAL_SAMPLE_FEATURES;
+    console.warn('IndexedDB unavailable, returning empty list', err);
+    return [];
   }
 }
 
-async function initSampleFeatures(db: IDBDatabase): Promise<GisFeature[]> {
-  const tx = db.transaction(STORE_FEATURES, 'readwrite');
-  const store = tx.objectStore(STORE_FEATURES);
-  INITIAL_SAMPLE_FEATURES.forEach((f) => store.put(f));
-  return new Promise((resolve) => {
-    tx.oncomplete = () => resolve(INITIAL_SAMPLE_FEATURES);
-  });
+export async function clearAllLocalFeatures(): Promise<void> {
+  try {
+    const db = await openDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction([STORE_FEATURES, STORE_SYNC_QUEUE], 'readwrite');
+      tx.objectStore(STORE_FEATURES).clear();
+      tx.objectStore(STORE_SYNC_QUEUE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (err) {
+    console.error('Failed to clear IndexedDB features', err);
+  }
 }
+
 
 export async function saveLocalFeature(feature: GisFeature): Promise<void> {
   try {

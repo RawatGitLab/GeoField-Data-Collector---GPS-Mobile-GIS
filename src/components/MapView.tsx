@@ -30,36 +30,54 @@ import {
 
 export type BasemapType = 'osm' | 'satellite' | 'topo' | 'dark' | 'light';
 
-const BASEMAP_URLS: Record<BasemapType, { name: string; url: string; attribution: string; maxZoom: number }> = {
+interface BasemapConfig {
+  name: string;
+  url: string;
+  attribution: string;
+  maxZoom: number;
+  maxNativeZoom: number;
+  subdomains?: string | string[];
+}
+
+const BASEMAP_URLS: Record<BasemapType, BasemapConfig> = {
   osm: {
     name: 'OpenStreetMap',
     url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19,
+    maxZoom: 22,
+    maxNativeZoom: 19,
+    subdomains: ['a', 'b', 'c'],
   },
   satellite: {
     name: 'Satellite (Esri World)',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri',
-    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics',
+    maxZoom: 22,
+    maxNativeZoom: 18, // Prevents Esri "Map data not yet available" tiles when zooming past native resolution
   },
   topo: {
     name: 'Topographic (OpenTopo)',
     url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
     attribution: 'Map data: &copy; OpenStreetMap, SRTM | Map style: &copy; OpenTopoMap',
-    maxZoom: 17,
+    maxZoom: 22,
+    maxNativeZoom: 17,
+    subdomains: ['a', 'b', 'c'],
   },
   dark: {
     name: 'Dark Matter (Carto)',
     url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
     attribution: '&copy; CartoDB',
-    maxZoom: 19,
+    maxZoom: 22,
+    maxNativeZoom: 19,
+    subdomains: 'abcd',
   },
   light: {
     name: 'Positron Light (Carto)',
     url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
     attribution: '&copy; CartoDB',
-    maxZoom: 19,
+    maxZoom: 22,
+    maxNativeZoom: 19,
+    subdomains: 'abcd',
   },
 };
 
@@ -78,6 +96,7 @@ interface MapViewProps {
   layers: MapLayerConfig[];
   targetZoomFeature?: GisFeature | null;
   onLocateCurrentGps?: () => Promise<[number, number] | null>;
+  isActive?: boolean;
 }
 
 export const MapView: React.FC<MapViewProps> = ({
@@ -95,6 +114,7 @@ export const MapView: React.FC<MapViewProps> = ({
   layers,
   targetZoomFeature,
   onLocateCurrentGps,
+  isActive = true,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -110,6 +130,28 @@ export const MapView: React.FC<MapViewProps> = ({
   const [userFollowsGps, setUserFollowsGps] = useState<boolean>(true);
   const [isLocatingGps, setIsLocatingGps] = useState<boolean>(false);
 
+  // Auto-resize Map on active tab change or container dimension change
+  useEffect(() => {
+    if (!mapRef.current) return;
+    if (isActive) {
+      const timer = setTimeout(() => {
+        mapRef.current?.invalidateSize();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isActive]);
+
+  useEffect(() => {
+    if (!mapContainerRef.current) return;
+    const observer = new ResizeObserver(() => {
+      if (mapRef.current) {
+        mapRef.current.invalidateSize();
+      }
+    });
+    observer.observe(mapContainerRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   // Initialize Map
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
@@ -119,6 +161,8 @@ export const MapView: React.FC<MapViewProps> = ({
     const map = L.map(mapContainerRef.current, {
       center: initialCenter,
       zoom: 16,
+      minZoom: 2,
+      maxZoom: 22,
       zoomControl: false, // custom placed zoom control
       attributionControl: false,
     });
@@ -131,6 +175,8 @@ export const MapView: React.FC<MapViewProps> = ({
     const tileLayer = L.tileLayer(baseConfig.url, {
       attribution: baseConfig.attribution,
       maxZoom: baseConfig.maxZoom,
+      maxNativeZoom: baseConfig.maxNativeZoom,
+      subdomains: baseConfig.subdomains || 'abc',
     }).addTo(map);
     baseTileLayerRef.current = tileLayer;
 
@@ -189,6 +235,8 @@ export const MapView: React.FC<MapViewProps> = ({
       const newLayer = L.tileLayer(baseConfig.url, {
         attribution: baseConfig.attribution,
         maxZoom: baseConfig.maxZoom,
+        maxNativeZoom: baseConfig.maxNativeZoom,
+        subdomains: baseConfig.subdomains || 'abc',
       }).addTo(mapRef.current);
       baseTileLayerRef.current = newLayer;
       setCurrentBasemap(type);

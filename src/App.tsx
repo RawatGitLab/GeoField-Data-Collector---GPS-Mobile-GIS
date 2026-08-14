@@ -192,7 +192,7 @@ export default function App() {
   );
 
   return (
-    <div className="flex flex-col w-screen h-screen overflow-hidden bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans select-none transition-colors">
+    <div className="flex flex-col w-full h-[100dvh] max-h-[100dvh] overflow-hidden bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans select-none transition-colors">
       {/* 1. Top Navigation Bar */}
       <Navbar
         gpsTelemetry={gps.position}
@@ -220,9 +220,9 @@ export default function App() {
       )}
 
       {/* 2. Main Content Area */}
-      <main className="flex-1 relative flex overflow-hidden">
+      <main className="flex-1 relative flex overflow-hidden w-full h-full min-h-0">
         {/* Tab 1: Map View */}
-        <div className={`w-full h-full flex flex-col ${activeTab === 'map' ? 'block' : 'hidden'}`}>
+        <div className={`w-full h-full flex flex-col ${activeTab === 'map' ? 'flex' : 'hidden'}`}>
           <MapView
             features={gis.features}
             gpsTelemetry={gps.position}
@@ -238,6 +238,7 @@ export default function App() {
             layers={gis.layers}
             targetZoomFeature={targetZoomFeature}
             onLocateCurrentGps={gps.locateCurrentPosition}
+            isActive={activeTab === 'map'}
           />
 
           {/* Floating GPS HUD drawer on top-right of map */}
