@@ -1,0 +1,6 @@
+{
+  "name": "GeoField Data Collector - GPS Mobile GIS",
+  "description": "Production-grade mobile GIS and GPS field data collection application with Point, LineString, Polygon capture, offline IndexedDB sync, photo tagging, GeoJSON, and ESRI Shapefile QGIS export.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

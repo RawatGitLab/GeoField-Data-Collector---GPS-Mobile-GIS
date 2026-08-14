@@ -1,0 +1,178 @@
+import { GisFeature } from '../types/gis';
+
+export const INITIAL_SAMPLE_FEATURES: GisFeature[] = [
+  {
+    id: 'feat_pt_001',
+    type: 'Feature',
+    geometry: {
+      type: 'Point',
+      coordinates: [79.6467, 29.5892], // Naula Kholsir water spring
+    },
+    properties: {
+      id: 'feat_pt_001',
+      name: 'Naula Kholsir Spring',
+      category: 'Water Source',
+      surveyor: 'Varun Rawat',
+      surveyDate: '2026-08-10',
+      status: 'Active',
+      condition: 'Excellent',
+      description: 'Perennial natural mountain spring providing potable water to lower village settlement. High discharge rate observed.',
+      remarks: 'Water sample collected for pH and hardness testing.',
+      customFields: {
+        flow_rate_lpm: 18.5,
+        water_clarity: 'Crystal Clear',
+        is_fenced: true,
+      },
+    },
+    gps: {
+      accuracy: 3.2,
+      altitude: 1642.5,
+      heading: 45,
+      speed: 0,
+      capturedAt: '2026-08-10T10:15:30Z',
+    },
+    photos: [
+      {
+        id: 'photo_001',
+        url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&auto=format&fit=crop&q=80',
+        name: 'mountain_spring_basin.jpg',
+        timestamp: Date.now() - 86400000 * 4,
+        caption: 'Stone masonry basin at spring outlet',
+      },
+    ],
+    syncStatus: 'synced',
+    createdAt: '2026-08-10T10:15:30Z',
+    updatedAt: '2026-08-10T10:15:30Z',
+  },
+  {
+    id: 'feat_pt_002',
+    type: 'Feature',
+    geometry: {
+      type: 'Point',
+      coordinates: [79.6512, 29.5945],
+    },
+    properties: {
+      id: 'feat_pt_002',
+      name: 'Ridge Survey Benchmark #14',
+      category: 'Survey Marker',
+      surveyor: 'Varun Rawat',
+      surveyDate: '2026-08-11',
+      status: 'Active',
+      condition: 'Good',
+      description: 'Geodetic survey monument on ridgeline crest with brass cap inscribed 1984 WGS.',
+      remarks: 'Line-of-sight to eastern valley benchmark is clear.',
+    },
+    gps: {
+      accuracy: 1.8,
+      altitude: 1780.0,
+      heading: 12,
+      speed: 0,
+      capturedAt: '2026-08-11T09:20:00Z',
+    },
+    syncStatus: 'synced',
+    createdAt: '2026-08-11T09:20:00Z',
+    updatedAt: '2026-08-11T09:20:00Z',
+  },
+  {
+    id: 'feat_pt_003',
+    type: 'Feature',
+    geometry: {
+      type: 'Point',
+      coordinates: [79.6421, 29.5841],
+    },
+    properties: {
+      id: 'feat_pt_003',
+      name: 'Village Rain Gauge & Weather Tower',
+      category: 'Infrastructure',
+      surveyor: 'Anita Sharma',
+      surveyDate: '2026-08-12',
+      status: 'Active',
+      condition: 'Needs Maintenance',
+      description: 'Automated telemetry tipping bucket rain gauge powered by solar mast.',
+      remarks: 'Solar panel requires light cleaning from pollen accumulation.',
+    },
+    gps: {
+      accuracy: 4.5,
+      altitude: 1590.2,
+      capturedAt: '2026-08-12T14:10:00Z',
+    },
+    syncStatus: 'synced',
+    createdAt: '2026-08-12T14:10:00Z',
+    updatedAt: '2026-08-12T14:10:00Z',
+  },
+  {
+    id: 'feat_ln_001',
+    type: 'Feature',
+    geometry: {
+      type: 'LineString',
+      coordinates: [
+        [79.6410, 29.5830],
+        [79.6435, 29.5862],
+        [79.6467, 29.5892],
+        [79.6498, 29.5920],
+        [79.6512, 29.5945],
+        [79.6540, 29.5978],
+      ],
+    },
+    properties: {
+      id: 'feat_ln_001',
+      name: 'Northern Valley Heritage Trail',
+      category: 'Trail / Path',
+      surveyor: 'Varun Rawat',
+      surveyDate: '2026-08-12',
+      status: 'Active',
+      condition: 'Good',
+      material: 'Crushed Stone & Earthen Path',
+      calculatedLength: 2150.4, // ~2.15 km
+      description: 'Main pedestrian trail connecting lower hamlet to ridgeline overlook. Suitable for pack animals.',
+      remarks: 'Drainage culverts required at km 1.2 to prevent monsoon erosion.',
+    },
+    gps: {
+      accuracy: 3.8,
+      speed: 1.2,
+      capturedAt: '2026-08-12T11:45:00Z',
+    },
+    syncStatus: 'synced',
+    createdAt: '2026-08-12T11:45:00Z',
+    updatedAt: '2026-08-12T11:45:00Z',
+  },
+  {
+    id: 'feat_poly_001',
+    type: 'Feature',
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [79.6450, 29.5880],
+          [79.6495, 29.5875],
+          [79.6520, 29.5915],
+          [79.6480, 29.5950],
+          [79.6440, 29.5925],
+          [79.6450, 29.5880],
+        ],
+      ],
+    },
+    properties: {
+      id: 'feat_poly_001',
+      name: 'Pine & Oak Community Reserve Forest',
+      category: 'Forestry / Conservation',
+      surveyor: 'Varun Rawat',
+      surveyDate: '2026-08-13',
+      status: 'Protected',
+      condition: 'Excellent',
+      landType: 'Dense Mixed Forest',
+      ownership: 'Community Panchayat Forest',
+      calculatedArea: 421800.0, // ~42.18 hectares
+      calculatedPerimeter: 2740.5, // ~2.74 km
+      description: 'High biodiversity catchment area providing recharge zone for Naula Kholsir spring. Canopy density > 65%.',
+      remarks: 'Boundary stones inspected and GPS tagged along outer perimeter.',
+    },
+    gps: {
+      accuracy: 2.9,
+      capturedAt: '2026-08-13T16:30:00Z',
+    },
+    syncStatus: 'synced',
+    createdAt: '2026-08-13T16:30:00Z',
+    updatedAt: '2026-08-13T16:30:00Z',
+  },
+];
