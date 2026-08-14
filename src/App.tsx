@@ -197,6 +197,8 @@ export default function App() {
         gpsStatus={gps.status}
         onRefreshGps={gps.refreshGps}
         isOnline={gis.isOnline}
+        featureCount={gis.features.length}
+        onOpenFeatures={() => setActiveTab('features')}
         pendingSyncCount={gis.pendingSyncCount}
         isSyncing={gis.isSyncing}
         onSync={gis.syncWithServer}

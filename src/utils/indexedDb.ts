@@ -1,9 +1,28 @@
 import { GisFeature } from '../types/gis';
 
-const DB_NAME = 'GeoFieldGIS_DB';
+// Increment / modernize DB name to ensure returning users and deployed instances start completely clean
+const DB_NAME = 'GeoFieldGIS_App_V2';
 const DB_VERSION = 1;
 const STORE_FEATURES = 'features';
 const STORE_SYNC_QUEUE = 'sync_queue';
+
+// Legacy sample IDs to explicitly discard/purge if ever found in storage
+const LEGACY_SAMPLE_IDS = new Set([
+  'feat_pt_001',
+  'feat_pt_002',
+  'feat_pt_003',
+  'feat_ln_001',
+  'feat_poly_001',
+]);
+
+// Cleanup old legacy DBs once on load
+if (typeof window !== 'undefined' && 'indexedDB' in window) {
+  try {
+    indexedDB.deleteDatabase('GeoFieldGIS_DB');
+  } catch (e) {
+    console.debug('No legacy DB to remove', e);
+  }
+}
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -28,12 +47,24 @@ export async function getAllLocalFeatures(): Promise<GisFeature[]> {
   try {
     const db = await openDatabase();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_FEATURES, 'readonly');
+      const tx = db.transaction(STORE_FEATURES, 'readwrite');
       const store = tx.objectStore(STORE_FEATURES);
       const req = store.getAll();
       req.onsuccess = () => {
-        const results = (req.result as GisFeature[]) || [];
-        resolve(results);
+        const rawResults = (req.result as GisFeature[]) || [];
+        // Filter out and purge any legacy sample features
+        const cleanResults: GisFeature[] = [];
+        for (const feat of rawResults) {
+          if (feat && feat.id && LEGACY_SAMPLE_IDS.has(feat.id)) {
+            // Delete legacy sample from store
+            try {
+              store.delete(feat.id);
+            } catch {}
+          } else if (feat && feat.id) {
+            cleanResults.push(feat);
+          }
+        }
+        resolve(cleanResults);
       };
       req.onerror = () => reject(req.error);
     });

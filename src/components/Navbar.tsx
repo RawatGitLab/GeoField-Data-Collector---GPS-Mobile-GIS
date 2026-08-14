@@ -9,6 +9,7 @@ import {
   Shield,
   MapPin,
   AlertTriangle,
+  Database,
 } from 'lucide-react';
 import { GpsTelemetry, GpsStatus, UserProfile } from '../types/gis';
 import { ThemeToggle } from './ThemeToggle';
@@ -18,6 +19,8 @@ interface NavbarProps {
   gpsStatus: GpsStatus;
   onRefreshGps: () => void;
   isOnline: boolean;
+  featureCount: number;
+  onOpenFeatures?: () => void;
   pendingSyncCount: number;
   isSyncing: boolean;
   onSync: () => void;
@@ -31,6 +34,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   gpsStatus,
   onRefreshGps,
   isOnline,
+  featureCount,
+  onOpenFeatures,
   pendingSyncCount,
   isSyncing,
   onSync,
@@ -101,17 +106,27 @@ export const Navbar: React.FC<NavbarProps> = ({
           {getGpsStatusBadge()}
         </button>
 
-        {/* Sync Status Badge */}
+        {/* Features Count Badge */}
+        <button
+          onClick={onOpenFeatures}
+          className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-blue-500/15 dark:bg-blue-500/20 border border-blue-500/30 dark:border-blue-500/40 text-blue-700 dark:text-blue-300 text-[11px] sm:text-xs font-medium hover:bg-blue-500/25 dark:hover:bg-blue-500/30 transition-colors"
+          title={`Total ${featureCount} spatial feature(s) found in Features. Click to open list.`}
+        >
+          <Database className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+          <span className="hidden xs:inline">{featureCount} {featureCount === 1 ? 'Feature' : 'Features'}</span>
+          <span className="xs:hidden font-mono">{featureCount}</span>
+        </button>
+
+        {/* Sync Status Badge (if offline items pending) */}
         {pendingSyncCount > 0 ? (
           <button
             onClick={onSync}
             disabled={isSyncing}
-            className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/30 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-medium hover:bg-amber-500/25 dark:hover:bg-amber-500/30 transition-colors"
+            className="flex items-center gap-1 px-2 py-1 rounded-full bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/30 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] sm:text-xs font-medium hover:bg-amber-500/25 dark:hover:bg-amber-500/30 transition-colors"
             title={`${pendingSyncCount} feature(s) queued offline. Click to sync.`}
           >
             <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
-            <span className="hidden xs:inline">{pendingSyncCount} offline</span>
-            <span className="xs:hidden">{pendingSyncCount}</span>
+            <span className="hidden md:inline">{pendingSyncCount} unsynced</span>
           </button>
         ) : (
           <div className="hidden lg:flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 text-xs font-medium">
